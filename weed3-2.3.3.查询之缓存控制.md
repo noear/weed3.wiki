@@ -105,4 +105,46 @@ cache.update("test_"+10,(UserModel m)->{
 ```
 框架的缓存控制，也是极为自由的哟。应该是的吧？哈合。
 
+##### 缓存服务的可用情况
+###### 1.内置缓存服务
+* org.noear.weed.cache.EmptyCache // 空缓存
+* org.noear.weed.cache.LocalCache // 轻量级本地缓存（基于Map实现）
+* org.noear.weed.cache.SecondCache // 二级缓存（组装两个 ICacheServiceEx 实现）
+###### 2.扩展缓存服务
+* org.noear.weed.cache.ehcache.EhCache // 基于ehcache封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.ehcache</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* org.noear.weed.cache.j2cache.J2Cache // 基于国人开发的J2Cache封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.j2cache</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* org.noear.weed.cache.memcached.MemCache // 基于memcached封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.memcached</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* org.noear.weed.cache.redis.RedisCache // 基于redis封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.redis</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* 也可以自己封装个 ICacheServiceEx ...
+
+###### 要不要自己封装个？
+
 ###### [下一篇：2.3.4.查询之其它](https://www.jianshu.com/p/01cd64e4cc5f)
