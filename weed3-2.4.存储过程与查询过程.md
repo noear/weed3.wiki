@@ -42,10 +42,10 @@ public class user_get2 extends DbQueryProcedure {
     public user_get2() {
         super(db);
 
-        sql("select * from user where type=@type AND sex=@sex");
+        sql("select * from user where type=@{type} AND sex=@{sex}");
         // 这个绑定写法，想了很久才想出来的（就是不想反射！）
-        set("@type", () -> type);
-        set("@sex", () -> sex);
+        set("type", () -> type);
+        set("sex", () -> sex);
     }
 
     public int type;
