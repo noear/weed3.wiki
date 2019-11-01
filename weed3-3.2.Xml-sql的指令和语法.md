@@ -144,4 +144,4 @@ ${name:type} = 变量替换（用于代码块，或:cacheTag，或:cacheClear）
 //单值
 :return="String" //将返回 String （或别的任何单职类型）
 ``` 
-##### [下一篇：4.事务和事务队列](https://www.jianshu.com/p/48ed98e8203e)
+##### [下一篇：4.1.开始注解sql的使用](https://www.jianshu.com/p/7a4fc05a7192)
