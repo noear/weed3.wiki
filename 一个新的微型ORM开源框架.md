@@ -5,7 +5,8 @@
 > 05年的时候开始写这个框架的1代版本。。。
 08年时进入互联网公司重构写了2代版本。。。
 14年重构写了现在的3代版本（有java 和 .net 的两个平台版本）。。。
-最近被迫加了xml mapper的支持（总是有人因为这个问题数落它）。。。
+最近被迫加了xml sql mapper的支持。。。
+然后顺带加了sql注解。。。
 终于包也变大到0.1Mb了。。。
 
 上次一个群里的朋友说，这是个清奇的框架。这个讲法很有意思啊。。
@@ -22,7 +23,7 @@
 <dependency>
     <groupId>org.noear</groupId>
     <artifactId>weed3</artifactId>
-    <version>3.2.1.5</version>
+    <version>3.2.2</version>
 </dependency>
 
 <!-- 这个是顺带的，数据库连接器总要有一个 -->
@@ -40,8 +41,11 @@ public static void main(String[] args){
     String rst = db.sql("SELECT 'hello world!'").getValue();//获取值
     System.out.println(rst);
 }
+//
+// 如果是 mybatis ，估计得先忙会儿配置...
+//
 ```
-* 应该算是简单的吧
+* 应该算是简单的吧（引入两外包；写三行代码）
 
 ` 不能hello world的东西不是好东西。哈哈:-P `
 
@@ -60,7 +64,7 @@ weed3 支持`纯java链式写法` 或者 `xml mapper写法`。安排上会先介
 <dependency>
   <groupId>org.noear</groupId>
   <artifactId>weed3</artifactId>
-  <version>3.2.1.5</version>
+  <version>3.2.2</version>
 </dependency>
 
 <!-- 数据库连接器，我就不管了 -->
@@ -115,6 +119,38 @@ db.table("test").set("log_time", "$DATE(NOW())").where("id=?",1).update();
 
 //简易.查
 var map = db.table("test").where("id=?",1).select("*").getMap();
+```
+
+##### 关于条件的另一套接口
+```java
+//where 组
+whreEq(filed,val)  //filed等于val
+whereLt(filed,val) //小于
+whereLte(filed,val) //小于等于
+whereGt(filed,val) //大于
+whereGte(filed,val) //大于等于
+whereLk(filed,val) // LIKE
+
+//and 组
+andEq(filed,val)  //filed等于val
+andLt(filed,val) //小于
+andLte(filed,val) //小于等于
+andGt(filed,val) //大于
+andGte(filed,val) //大于等于
+andLk(filed,val) // LIKE
+
+//or 组
+orEq(filed,val)  //filed等于val
+orLt(filed,val) //小于
+orLte(filed,val) //小于等于
+orGt(filed,val) //大于
+orGte(filed,val) //大于等于
+orLk(filed,val) // LIKE
+
+//demo::
+db.table("test").whereEq("id",1).delete();
+db.table("test").whereEq("id",1).orEq("name","xidong").delete();
+
 ```
 
 这是一个简单的开始，希望能有个好的印象。
@@ -410,7 +446,7 @@ db.table("user u")
 ##### 缓存控制，是查询中的重点
 > 框架提供的是控制服务。而非缓存服务本身，了解这个很重要。
 ##### 缓存控制需要两个重要的接口定义：
-* 1.缓存服务适配接口 ICacheService`（平常用它的加强版 ICacheServiceEx 居多）`
+* 1.缓存服务适配接口 ICacheService`（平常用它的加强版 ICacheServiceEx ）`
 ```java
 //用它可以包装各种缓存服务
 public interface ICacheService {
@@ -427,7 +463,7 @@ public interface ICacheService {
  *SecondCache，二级缓存容器（可以把两个 ICacheService 拼到一起，变成一个二级缓存服务；多嵌套一下就是三级缓存服务了）
  */
 ```
-* 2.在缓存服务上进行的操控接口：ICacheController
+* 2.在缓存服务上进行的操控接口：ICacheController `（所有的weed操控对象都实现了ICacheController）`
 ```java
 public interface ICacheController<T> {
     //使用哪个缓存服务
@@ -444,7 +480,8 @@ public interface ICacheController<T> {
 
 * 1.先搞个服务实例出来
 ```java
-ICacheService cache = new LocalCache(); 
+//缓存key header为 test , 默认缓存时间为 60s
+ICacheService cache = new LocalCache("test",60); 
 ```
 * 2.用起来
 
@@ -510,6 +547,48 @@ cache.update("test_"+10,(UserModel m)->{
 ```
 框架的缓存控制，也是极为自由的哟。应该是的吧？哈合。
 
+##### 缓存服务的可用情况
+###### 1.内置缓存服务
+* org.noear.weed.cache.EmptyCache // 空缓存
+* org.noear.weed.cache.LocalCache // 轻量级本地缓存（基于Map实现）
+* org.noear.weed.cache.SecondCache // 二级缓存（组装两个 ICacheServiceEx 实现）
+###### 2.扩展缓存服务
+* org.noear.weed.cache.ehcache.EhCache // 基于ehcache封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.ehcache</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* org.noear.weed.cache.j2cache.J2Cache // 基于国人开发的J2Cache封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.j2cache</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* org.noear.weed.cache.memcached.MemCache // 基于memcached封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.memcached</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* org.noear.weed.cache.redis.RedisCache // 基于redis封装
+```xml
+<dependency>
+  <groupId>org.noear</groupId>
+  <artifactId>weed3.cache.redis</artifactId>
+  <version>3.2.1.1</version>
+</dependency>
+```
+* 也可以自己封装个 ICacheServiceEx ...
+
+###### 要不要自己封装个？
+
 ### 【2.3.4】查询之其它
 ##### 再补充些查询相关的内容
 
@@ -559,7 +638,7 @@ db.call("user_get").set("_user_id",1).getMap();
 看起来跟mybatis的SQL注解代码有点儿像
 ```java
 //由SQL构建的一个查询
-db.call("SELECT * FROM user WHERE id=@user_id").set("@user_id",1).getMap();
+db.call("SELECT * FROM user WHERE id=@{user_id}").set("user_id",1).getMap();
 ```
 ###### 还可以对它们进行实体化（变成一个独立的类）
 
@@ -588,10 +667,10 @@ public class user_get2 extends DbQueryProcedure {
     public user_get2() {
         super(db);
 
-        sql("select * from user where type=@type AND sex=@sex");
+        sql("select * from user where type=@{type} AND sex=@{sex}");
         // 这个绑定写法，想了很久才想出来的（就是不想反射！）
-        set("@type", () -> type);
-        set("@sex", () -> sex);
+        set("type", () -> type);
+        set("sex", () -> sex);
     }
 
     public int type;
@@ -653,7 +732,7 @@ public interface IDbFormater {
 db.call("user_get").set("_user_id",1).getMap();
 
 //执行查询过程（我暂时这么叫它）
-db.call("select * from user where id=@user_id").set("@user_id",1).getMap();
+db.call("select * from user where id=@{user_id}").set("user_id",1).getMap();
 ```
 ##### 3.sql(..) 执行：SQL语句
 ```java
@@ -701,6 +780,11 @@ public interface IQuery extends ICacheController<IQuery> {
 
 ```
 ### 【3.1】开始Xml Mapper的使用
+
+##### 使用约定***
+* 1.约定`resources/weed3/` 为 xml sql 根目录
+* 2.项目开启编译参数：`-parameters`
+
 ##### 准备开始做个简单的例子
 > 这次需要引用一个meven插件（玩过mybatis都懂的）
 
@@ -709,7 +793,7 @@ public interface IQuery extends ICacheController<IQuery> {
 <dependency>
   <groupId>org.noear</groupId>
   <artifactId>weed3</artifactId>
-  <version>3.2.1.5</version>
+  <version>3.2.2</version>
 </dependency>
 ```
 meven插件引用（用于生成mapper类）
@@ -718,11 +802,9 @@ meven插件引用（用于生成mapper类）
 <plugin>
     <groupId>org.noear</groupId>
     <artifactId>weed3-maven-plugin</artifactId>
-    <version>3.2.1</version>
+    <version>3.2.2</version>
 </plugin>
 ```
-###### Xml文件位置约定
-> resources/weed3/ 做为xml文件目录
 
 ##### （一）现在，先写个简单的xml文件
 * resources/weed3/DbUserApi.xml
@@ -913,7 +995,74 @@ ${name:type} = 变量替换（用于代码块，或:cacheTag，或:cacheClear）
 //单值
 :return="String" //将返回 String （或别的任何单职类型）
 ```
-### 【4】事务和事务队列
+
+### 【4.1】开始注解sql的使用
+
+##### 使用约定***
+* 1.项目开启编译参数：`-parameters`
+
+##### 先来个demo
+* 1.申明一个mapper
+```java
+public interface DbMapper1{
+    @Sql(value = "select * from ${tb} where app_id = @{app_id} limit 1", 
+         caching = "test", 
+         cacheTag = "app_${app_id}")
+    AppxModel appx_get(String tb, int app_id) throws Exception;
+}
+```
+* 2.使用它
+```java
+DbContext db = new DbContext(...);
+
+DbMapper1 dm = db.mapper(DbMapper1.class);
+AppxModel m = dm.appx_get("appx",1); 
+```
+
+##### 两种变量形式 + 缓存控制
+###### 两种变量形式
+* `${}` 替代变量（相当于占位符，进行字符串拼接）
+* `@{}` 编译变量（会编译为?，通过变量传递给jdbc）
+###### 缓存控制
+* `caching` 缓存服务
+* `cacheTag` 缓存标签（在key之上，建立的虚拟tag；为便于清理）
+* `usingCache` 缓存使用时间
+* `cacheClear` 缓存清理（通过cacheTag形式清理）
+
+##### 再来一个demo2
+> 更新之后，清掉缓存：app_${app_id}
+```java
+public interface DbMapper2{
+    @Sql(value = "update appx set name=@{name} where app_id = @{app_id}", 
+         caching = "test", 
+         cacheClear = "app_${app_id}")
+    void appx_set(int app_id, String name) throws Exception;
+}
+```
+
+##### 再来一个demo3
+> 使用查询结果构建cahce tag：app_type${type}
+```java
+public interface DbMapper3{
+    @Sql(value = "select * from appx where app_id = @{app_id} limit 1", 
+         caching = "test", 
+         cacheTag = "app_${app_id},app_type${type}")
+    AppxModel appx_get(int app_id) throws Exception;
+}
+```
+
+##### 补充：构建一个缓存服务
+```java
+//随便写在哪里
+
+//1.初始化一个ICacheServiceEx
+//2.通过nameSet("test") 注册到缓存库
+//3.之后就可以被 @sql的 caching 使用（xml sql 的 caching 同样如此）
+//
+new LocalCache("test",60).nameSet("test");
+```
+
+### 【5】事务和事务队列
 ##### 之前讲过插入和更新
 ##### 这次讲事务（写操作总会傍随事务嘛...）
 * weed3 支持两种方式的事务
@@ -999,7 +1148,7 @@ public void test2(DbTranQueue queue){
     //...test2就不写了
 }
 ```
-### 【5】对所有执行进行监视
+### 【6】对所有执行进行监视
 ##### 通过WeedConfig开放了一些监听接口
 > 比如：异常监听，慢SQL监听
 ```java
@@ -1030,7 +1179,7 @@ WeedConfig.onExecuteStm(Act2<Command, Statement> listener);
 //执行后事件
 WeedConfig.onExecuteAft(Act1<Command> listener);
 ```
-### 【6】嵌入到脚本或模板
+### 【7】嵌入到脚本或模板
 ##### 嵌入到脚本引擎
 * 嵌入到javascript引擎（nashorn）
 ```java
