@@ -32,5 +32,5 @@ WeedConfig.onExecuteStm(Act2<Command, Statement> listener);
 //执行后事件
 WeedConfig.onExecuteAft(Act1<Command> listener);
 ```
-###### [下一篇：6.嵌入到脚本或模板引擎](https://www.jianshu.com/p/71438956e705)
+###### [下一篇：7.嵌入到脚本或模板引擎](https://www.jianshu.com/p/71438956e705)
 
