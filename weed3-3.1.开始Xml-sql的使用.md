@@ -2,6 +2,10 @@
 [源码：https://github.com/noear/weed3](https://github.com/noear/weed3)
 [源码：https://gitee.com/noear/weed3](https://gitee.com/noear/weed3)
 
+##### 使用约定***
+* 1.约定`resources/weed3/` 为 xml sql 根目录
+* 2.项目开启编译参数：`-parameters`
+
 ##### 一、准备开始做个简单的例子
 > 这次需要引用一个meven插件（玩过mybatis都懂的）
 
@@ -10,7 +14,7 @@
 <dependency>
   <groupId>org.noear</groupId>
   <artifactId>weed3</artifactId>
-  <version>3.2.1.5</version>
+  <version>3.2.2</version>
 </dependency>
 ```
 meven插件引用（用于生成mapper类）
@@ -19,11 +23,9 @@ meven插件引用（用于生成mapper类）
 <plugin>
     <groupId>org.noear</groupId>
     <artifactId>weed3-maven-plugin</artifactId>
-    <version>3.2.1</version>
+    <version>3.2.2</version>
 </plugin>
 ```
-###### Xml文件位置约定
-> resources/weed3/ 做为xml文件目录
 
 ##### 二、现在，先写个简单的xml文件
 * resources/weed3/DbUserApi.xml
@@ -71,5 +73,5 @@ public static void main(String[] args){
   UserModel tmp = dbUserApi.user_get(10);
 }
 ```
-##### [下一篇：3.2.Xml Mapper 的指令和语法](https://www.jianshu.com/p/3107c5d48724)
+##### [下一篇：3.2.Xml sql 的指令和语法](https://www.jianshu.com/p/3107c5d48724)
 
